@@ -1,0 +1,60 @@
+name: research-brief
+goal: Produce a cited one-page research brief that a busy analyst can trust.
+users:
+  - Analysts who need a short, sourced brief
+  - Leads who approve the brief before it is shared
+inputs:
+  - name: topic
+    type: string
+    required: true
+    description: subject to research
+outputs:
+  - name: brief
+    type: string
+    required: true
+    description: markdown brief with citations
+agents:
+  - name: planner
+    job: split the topic into two research clusters
+  - name: specialist-a
+    job: research cluster A and collect sources
+  - name: specialist-b
+    job: research cluster B and collect sources
+  - name: joiner
+    job: merge specialist notes into one outline
+  - name: critic
+    job: score the outline for coverage and source quality
+  - name: finalizer
+    job: write the one-page brief
+tools:
+  - name: web_search
+    description: Search the public web for sources
+    grants: [specialist-a, specialist-b]
+flow:
+  - planner
+  - id: specialists
+    kind: parallel
+    join: all
+    branches: [specialist-a, specialist-b]
+  - joiner
+  - id: critic
+    kind: critic
+    agent: critic
+    max_iters: 2
+    retry: specialists
+  - id: approve
+    kind: human_gate
+    prompt: Approve the brief before the finalizer runs.
+  - finalizer
+approvals:
+  - after: critic
+    required: true
+    prompt: Approve the brief before the finalizer runs.
+hard_limits:
+  max_steps: 40
+  max_loops: 2
+  tool_allowlist: [web_search]
+done_when:
+  - Brief has at least three citations
+  - Critic score is at least 4
+  - A human approved the outline

@@ -1,0 +1,13 @@
+{
+  "name": "agent-builder",
+  "displayName": "agent-builder",
+  "description": "Mother agent that interviews you and emits a standalone reusable agent for Claude Code, Codex, and Copilot.",
+  "author": {
+    "name": "rmkr-dev",
+    "url": "https://github.com/rmkr-dev/agent-builder"
+  },
+  "homepage": "https://github.com/rmkr-dev/agent-builder",
+  "repository": "https://github.com/rmkr-dev/agent-builder",
+  "license": "MIT",
+  "keywords": ["agent", "plugin", "standalone-agent", "graph"]
+}

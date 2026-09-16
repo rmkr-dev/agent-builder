@@ -1,0 +1,21 @@
+{
+  "name": "agent-builder",
+  "owner": {
+    "name": "rmkr-dev",
+    "url": "https://github.com/rmkr-dev/agent-builder"
+  },
+  "metadata": {
+    "description": "Mother agent that interviews you and emits a standalone reusable agent."
+  },
+  "plugins": [
+    {
+      "name": "agent-builder",
+      "source": "./",
+      "description": "Interview, validate, and generate standalone series, parallel, and multilayer agents.",
+      "homepage": "https://github.com/rmkr-dev/agent-builder",
+      "repository": "https://github.com/rmkr-dev/agent-builder",
+      "license": "MIT",
+      "keywords": ["agent", "plugin", "workflow"]
+    }
+  ]
+}
