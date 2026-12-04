@@ -69,14 +69,12 @@ def _fields(spec_fields: list[Any] | None) -> list[dict[str, Any]]:
 def check_inputs(spec: dict[str, Any], inputs: dict[str, Any]) -> None:
     if not isinstance(inputs, dict):
         raise SchemaError("inputs must be an object")
-    known = {f["name"] for f in _fields(spec.get("inputs"))}
     for field in _fields(spec.get("inputs")):
         name = field["name"]
         if field.get("required", True) and name not in inputs:
             raise SchemaError(f"inputs.{name}: required")
         if name in inputs:
             check_value(inputs[name], str(field.get("type") or "any"), f"inputs.{name}")
-    extra = set(inputs) - known if known else set()
     # Extra keys are allowed so hosts can pass context, but required keys must match.
 
 

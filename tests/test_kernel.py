@@ -387,3 +387,14 @@ def test_scripted_human_sequence():
     adapters = Adapters(agents=EchoAgentAdapter(), human=ScriptedHuman([{"approved": True, "comment": "yes"}]))
     result = run(spec, {"topic": "x"}, adapters)
     assert result.ok
+
+
+def test_check_inputs_allows_extra_context_keys():
+    spec = spec_with_flow(
+        {"worker": {"kind": "task", "agent": "worker"}},
+        "worker",
+        agents=[{"name": "worker", "job": "w", "tools": []}],
+        inputs=[{"name": "topic", "type": "string", "required": True}],
+    )
+    result = run(spec, {"topic": "x", "host_context": {"trace": True}}, Adapters(agents=EchoAgentAdapter()))
+    assert result.ok

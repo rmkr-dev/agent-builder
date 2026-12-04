@@ -214,7 +214,7 @@ def _parse_limits(body: str) -> dict[str, Any]:
     return limits
 
 
-def _parse_flow(body: str) -> list[Any]:
+def _parse_flow(body: str) -> list[Any] | dict[str, Any]:
     fence = re.search(r"```(?:yaml|yml)?\n(.*?)```", body, re.S | re.I)
     if fence:
         import yaml
@@ -289,7 +289,7 @@ def _extract_agent_names(text: str) -> list[str]:
         flags=re.I,
     )
     parts = re.split(r"[,/]| and ", cleaned)
-    names = []
+    names: list[str] = []
     for part in parts:
         token = part.strip(" .:;-")
         if not token or " " in token:

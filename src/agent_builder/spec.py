@@ -229,6 +229,7 @@ def _coerce_node(item: Any, index: int, nodes: dict[str, Any]) -> str:
     kind = str(item.get("kind") or item.get("type") or "task").strip().lower()
     kind = {"fanout": "parallel", "fan-out": "parallel", "approval": "human_gate", "human": "human_gate", "gate": "human_gate", "subagent": "nested", "sub-agent": "nested"}.get(kind, kind)
     node_id = str(item.get("id") or item.get("name") or "").strip()
+    node: dict[str, Any]
     if kind == "task":
         agent = str(item.get("agent") or node_id or f"task_{index}").strip()
         node_id = node_id or agent
@@ -316,9 +317,9 @@ def _coerce_node(item: Any, index: int, nodes: dict[str, Any]) -> str:
 
 def normalize_flow(raw: Any) -> dict[str, Any]:
     if isinstance(raw, dict) and isinstance(raw.get("nodes"), dict):
-        nodes = {str(k): dict(v) if isinstance(v, dict) else v for k, v in raw["nodes"].items()}
-        start = str(raw.get("start") or next(iter(nodes), ""))
-        return {"start": start, "nodes": nodes}
+        raw_nodes = {str(k): dict(v) if isinstance(v, dict) else v for k, v in raw["nodes"].items()}
+        start = str(raw.get("start") or next(iter(raw_nodes), ""))
+        return {"start": start, "nodes": raw_nodes}
     if not isinstance(raw, list):
         raise SpecError("flow must be a list or a {start, nodes} object")
     nodes: dict[str, Any] = {}
@@ -341,7 +342,7 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
         raise SpecError("spec must be an object")
     data = dict(raw)
     name = str(data.get("name") or data.get("id") or "").strip()
-    spec = {
+    spec: dict[str, Any] = {
         "name": slug(name) if name else "",
         "goal": str(data.get("goal") or data.get("purpose") or "").strip(),
         "users": _string_list(data.get("users")),
