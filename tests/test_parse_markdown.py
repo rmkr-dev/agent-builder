@@ -36,3 +36,48 @@ def test_markdown_none_tools_is_explicit_empty():
     text = (EXAMPLES / "series-summarizer" / "spec.md").read_text(encoding="utf-8")
     spec = present_all(load_markdown(text))
     assert spec["tools"] == []
+
+
+def test_markdown_fenced_yaml_graph_flow():
+    md = """# Name
+demo-agent
+
+## Goal
+Summarize a topic cleanly.
+
+## Users
+- engineers
+
+## Inputs
+- topic (string)
+
+## Outputs
+- summary (string)
+
+## Agents
+- writer: writes summary
+
+## Tools
+- none
+
+## Flow
+```yaml
+start: writer
+nodes:
+  writer:
+    kind: task
+    agent: writer
+```
+
+## Approvals
+- none
+
+## Hard limits
+- max_steps: 5
+
+## Done when
+- summary is emitted
+"""
+    spec = load_markdown(md)
+    assert spec["flow"]["start"] == "writer"
+    assert spec["flow"]["nodes"]["writer"]["kind"] == "task"

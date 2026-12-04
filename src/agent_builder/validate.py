@@ -62,9 +62,9 @@ def list_problems(spec: dict[str, Any]) -> list[str]:
             if ref and str(ref) not in nodes and str(ref) != "fail":
                 problems.append(f"node {node_id!r} {ref_key} points at unknown {ref!r}")
         if kind == "task":
-            agent = str(node.get("agent") or node_id)
-            if agent not in agents:
-                problems.append(f"task {node_id!r} uses unknown agent {agent!r}")
+            node_agent = str(node.get("agent") or node_id)
+            if node_agent not in agents:
+                problems.append(f"task {node_id!r} uses unknown agent {node_agent!r}")
         if kind == "parallel":
             branches = [str(b) for b in (node.get("branches") or node.get("children") or [])]
             if len(branches) < 2:
@@ -90,9 +90,9 @@ def list_problems(spec: dict[str, Any]) -> list[str]:
                 problems.append(f"supervisor {node_id!r} has no workers")
             if int(node.get("max_dispatch") or 0) < 1:
                 problems.append(f"supervisor {node_id!r} must bound max_dispatch")
-            agent = str(node.get("agent") or node_id)
-            if agent not in agents:
-                problems.append(f"supervisor {node_id!r} uses unknown agent {agent!r}")
+            node_agent = str(node.get("agent") or node_id)
+            if node_agent not in agents:
+                problems.append(f"supervisor {node_id!r} uses unknown agent {node_agent!r}")
             for worker in workers:
                 if worker not in agents and worker not in nodes:
                     problems.append(f"supervisor {node_id!r} unknown worker {worker!r}")
@@ -110,9 +110,9 @@ def list_problems(spec: dict[str, Any]) -> list[str]:
                 problems.append(f"critic {node_id!r} must be bounded with max_iters")
             if not node.get("retry"):
                 problems.append(f"critic {node_id!r} needs a retry target")
-            agent = str(node.get("agent") or node_id)
-            if agent not in agents:
-                problems.append(f"critic {node_id!r} uses unknown agent {agent!r}")
+            node_agent = str(node.get("agent") or node_id)
+            if node_agent not in agents:
+                problems.append(f"critic {node_id!r} uses unknown agent {node_agent!r}")
         if kind == "nested":
             nested = node.get("spec")
             if not isinstance(nested, dict) or not (nested.get("flow") or {}).get("start"):
